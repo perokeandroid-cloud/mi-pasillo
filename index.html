@@ -3,153 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mi Pasillo v10 - Local Sync</title>
+    <title>Mi Pasillo v11 - Smart Room Numbers</title>
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        :root {
-            --primary: #0077b6;
-            --bg: #f0f4f8;
-            --alarm: #e63946;
-            --success: #2a9d8f;
-            --text: #2d3748;
-        }
-
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg);
-            margin: 0;
-            padding: 10px;
-            color: var(--text);
-            user-select: none; /* Evita selecciones accidentales al dictar */
-        }
-
+        :root { --primary: #0077b6; --bg: #f0f4f8; --alarm: #e63946; --success: #2a9d8f; --text: #2d3748; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: var(--text); user-select: none; }
         .hidden { display: none !important; }
-
-        /* Contenedores Principales */
-        .screen {
-            max-width: 500px;
-            margin: 10px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 20px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        }
-
-        .grid-pasillo {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 15px;
-            padding-bottom: 80px; /* Espacio para que el último no tape botones */
-        }
-
-        .hab-box {
-            background: white;
-            border-radius: 15px;
-            border-top: 8px solid var(--primary);
-            padding: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-        }
-
-        /* Estados de Alarma */
-        @keyframes pulso-rojo {
-            0% { background-color: #fff; }
-            50% { background-color: #ffe5e5; border-color: var(--alarm); }
-            100% { background-color: #fff; }
-        }
-
-        .alarma-activa {
-            animation: pulso-rojo 0.8s infinite;
-            border: 2px solid var(--alarm) !important;
-        }
-
-        /* Estilo de Cama y Notas */
-        .cama-contenedor {
-            border-bottom: 1px solid #edf2f7;
-            padding: 10px 0;
-        }
-
-        .cama-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .btn-icon {
-            background: #f1f5f9;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-
-        .nota-item {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 10px;
-            border-radius: 10px;
-            margin-top: 5px;
-            position: relative;
-        }
-
-        .nota-hecha {
-            opacity: 0.5;
-            text-decoration: line-through;
-            background: #e2e8f0;
-        }
-
-        .nota-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.7rem;
-            font-weight: bold;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-
+        .screen { max-width: 500px; margin: 10px auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .grid-pasillo { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 15px; padding-bottom: 80px; }
+        .hab-box { background: white; border-radius: 15px; border-top: 8px solid var(--primary); padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        @keyframes pulso-rojo { 0% { background-color: #fff; } 50% { background-color: #ffe5e5; border-color: var(--alarm); } 100% { background-color: #fff; } }
+        .alarma-activa { animation: pulso-rojo 0.8s infinite; border: 2px solid var(--alarm) !important; }
+        .cama-contenedor { border-bottom: 1px solid #edf2f7; padding: 10px 0; }
+        .cama-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .btn-icon { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; cursor: pointer; display: flex; align-items: center; }
+        .nota-item { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 10px; margin-top: 5px; position: relative; }
+        .nota-hecha { opacity: 0.5; text-decoration: line-through; background: #e2e8f0; }
+        .nota-meta { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: bold; color: #64748b; margin-bottom: 4px; }
         .alarma-tag { color: var(--alarm); display: flex; align-items: center; gap: 3px; }
-
-        /* Botones Globales */
-        .btn-main {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: none;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            margin-top: 10px;
-            color: white;
-        }
-
+        .btn-main { width: 100%; padding: 16px; border-radius: 12px; border: none; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 10px; color: white; }
         .btn-blue { background: var(--primary); }
         .btn-green { background: var(--success); }
         .btn-red { background: var(--alarm); }
-
-        input, select {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #cbd5e0;
-            border-radius: 10px;
-            margin: 5px 0;
-            font-size: 1rem;
-        }
-
-        #modal-qr {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.98);
-            z-index: 9999;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: white;
-        }
-
+        input { width: 100%; padding: 14px; border: 1px solid #cbd5e0; border-radius: 10px; margin: 5px 0; font-size: 1rem; box-sizing: border-box; }
+        #modal-qr { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; }
         #canvas-qr { background: white; padding: 15px; border-radius: 10px; }
     </style>
 </head>
@@ -160,49 +41,43 @@
         <button class="btn-main btn-blue" onclick="document.getElementById('form-config').classList.toggle('hidden')">➕ NUEVO TURNO</button>
         <button class="btn-main btn-green" onclick="abrirCamara()">📸 RECIBIR TRASPASO</button>
 
-        <div id="form-config" class="hidden" style="margin-top:20px; border-top: 1px solid #eee; pt: 15px;">
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="p-num" placeholder="Planta">
-                <select id="p-zona">
-                    <option>DERECHA</option><option>IZQUIERDA</option><option>NORTE</option><option>SUR</option>
-                </select>
-            </div>
-            <label><small>Habitaciones:</small></label>
-            <input type="number" id="p-habs" value="5">
-            <label><small>Camas por Habitación:</small></label>
-            <input type="number" id="p-pacs" value="2">
+        <div id="form-config" class="hidden" style="margin-top:20px; border-top: 1px solid #eee; padding-top: 15px;">
+            <label><small>Nº Habitación Inicio:</small></label>
+            <input type="number" id="p-start" placeholder="Ej: 401">
+            <label><small>¿Cuántas habitaciones llevas?</small></label>
+            <input type="number" id="p-total" value="6">
+            <label><small>Camas por habitación:</small></label>
+            <input type="number" id="p-cams" value="2">
             <button class="btn-main btn-blue" onclick="iniciarNuevo()">EMPEZAR</button>
         </div>
     </div>
 
     <div id="pantalla-camara" class="screen hidden">
-        <h2 style="text-align:center;">Escaneando QR...</h2>
-        <div id="reader" style="width: 100%;"></div>
+        <h2 style="text-align:center;">Escaneando...</h2>
+        <div id="reader"></div>
         <button class="btn-main btn-red" onclick="window.location.reload()">CANCELAR</button>
     </div>
 
     <div id="pantalla-trabajo" class="hidden">
-        <header style="background:white; padding:15px; display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid var(--primary); sticky: top:0; z-index:100;">
-            <h2 id="titulo-planta" style="margin:0; font-size:1.1rem;"></h2>
+        <header style="background:white; padding:15px; display:flex; justify-content:space-between; align-items:center; border-bottom: 2px solid var(--primary); position: sticky; top:0; z-index:100;">
+            <h2 id="titulo-rango" style="margin:0; font-size:1.1rem;"></h2>
             <button class="btn-red" style="width:auto; padding:8px 15px; margin:0;" onclick="abrirTraspaso()">TRASPASAR</button>
         </header>
         <div id="contenedor-habitaciones" class="grid-pasillo"></div>
     </div>
 
     <div id="modal-qr" class="hidden">
-        <h2 style="margin-bottom:10px;">Código de Traspaso</h2>
+        <h2>QR de Traspaso</h2>
         <div id="canvas-qr"></div>
-        <p style="padding: 20px; text-align:center;">Muestra esto a la compañera que entra.</p>
-        <button class="btn-main btn-red" style="width:auto; padding:12px 40px;" onclick="confirmarSalidaTotal()">CERRAR Y BORRAR TODO</button>
+        <button class="btn-main btn-red" style="width:auto; padding:12px 40px; margin-top:20px;" onclick="confirmarSalidaTotal()">BORRAR TODO Y SALIR</button>
     </div>
 
 <script>
-    let datos = { planta: "", camas: {} };
+    let datos = { rango: "", camas: {} };
     let scanner;
 
-    // --- CARGA INICIAL ---
     window.onload = () => {
-        const local = localStorage.getItem('pasillo_data');
+        const local = localStorage.getItem('pasillo_v11');
         if(local) {
             if(confirm("¿Recuperar turno guardado?")) {
                 datos = JSON.parse(local);
@@ -212,20 +87,18 @@
         if ("Notification" in window) Notification.requestPermission();
     };
 
-    function persistir() {
-        localStorage.setItem('pasillo_data', JSON.stringify(datos));
-    }
+    function persistir() { localStorage.setItem('pasillo_v11', JSON.stringify(datos)); }
 
-    // --- LOGICA DE INICIO ---
     function iniciarNuevo() {
-        const nombre = (document.getElementById('p-num').value || "P") + " " + document.getElementById('p-zona').value;
-        const h = parseInt(document.getElementById('p-habs').value);
-        const c = parseInt(document.getElementById('p-pacs').value);
+        const start = parseInt(document.getElementById('p-start').value) || 100;
+        const total = parseInt(document.getElementById('p-total').value);
+        const cams = parseInt(document.getElementById('p-cams').value);
         
-        datos = { planta: nombre, camas: {} };
-        for(let i=1; i<=h; i++) {
-            for(let j=1; j<=c; j++) {
-                let id = (100+i) + "-" + String.fromCharCode(64 + j);
+        datos = { rango: `Hab. ${start} - ${start + total - 1}`, camas: {} };
+        for(let i=0; i < total; i++) {
+            let numHab = start + i;
+            for(let j=0; j < cams; j++) {
+                let id = numHab + "-" + String.fromCharCode(65 + j);
                 datos.camas[id] = [];
             }
         }
@@ -244,19 +117,17 @@
                 document.getElementById('pantalla-camara').classList.add('hidden');
                 dibujarTodo();
             });
-        }).catch(e => alert("Error Cámara: Ejecuta bajo HTTPS o Servidor Local"));
+        }).catch(e => alert("Error Cámara"));
     }
 
-    // --- DIBUJAR INTERFAZ ---
     function dibujarTodo() {
         document.getElementById('pantalla-inicio').classList.add('hidden');
         document.getElementById('pantalla-trabajo').classList.remove('hidden');
-        document.getElementById('titulo-planta').innerText = datos.planta;
+        document.getElementById('titulo-rango').innerText = datos.rango;
 
         const grid = document.getElementById('contenedor-habitaciones');
         grid.innerHTML = "";
 
-        // Agrupar por habitaciones
         let habsUnicas = [...new Set(Object.keys(datos.camas).map(k => k.split('-')[0]))];
         
         habsUnicas.forEach(num => {
@@ -266,11 +137,10 @@
             box.innerHTML = `<h3 style="margin:0; color:var(--primary);">Habitación ${num}</h3>`;
             
             Object.keys(datos.camas).filter(k => k.startsWith(num)).forEach(idCama => {
-                let letra = idCama.split('-')[1];
                 box.innerHTML += `
                     <div class="cama-contenedor">
                         <div class="cama-header">
-                            <strong>Cama ${letra}</strong>
+                            <strong>Cama ${idCama.split('-')[1]}</strong>
                             <div style="display:flex; gap:8px;">
                                 <button class="btn-icon" onclick="addNota('${idCama}', false)"><i data-lucide="type" size="18"></i></button>
                                 <button class="btn-icon" onclick="addNota('${idCama}', true)"><i data-lucide="mic" size="18"></i></button>
@@ -288,20 +158,20 @@
     function addNota(idCama, voz) {
         if(voz) {
             const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if(!Speech) return alert("Dictado no soportado");
+            if(!Speech) return alert("No soportado");
             const rec = new Speech();
             rec.lang = 'es-ES';
             rec.onresult = (e) => saveNota(idCama, e.results[0][0].transcript);
             rec.start();
         } else {
-            let t = prompt("Nueva nota:");
+            let t = prompt("Nota:");
             if(t) saveNota(idCama, t);
         }
     }
 
     function saveNota(idCama, texto) {
         const hora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-        let al = confirm("¿Programar alarma?") ? prompt("Hora alarma (HH:MM):") : "";
+        let al = confirm("¿Alarma?") ? prompt("HH:MM") : "";
         datos.camas[idCama].push({ t: texto, h: hora, a: al, hecho: false, id: Date.now() });
         persistir();
         refreshNotas(idCama);
@@ -314,11 +184,8 @@
             let item = document.createElement('div');
             item.className = `nota-item ${n.hecho ? 'nota-hecha' : ''}`;
             item.innerHTML = `
-                <div class="nota-meta">
-                    <span>${n.h}</span>
-                    ${n.a ? `<span class="alarma-tag"><i data-lucide="bell" size="12"></i> ${n.a}</span>` : ''}
-                </div>
-                <div style="font-size:0.95rem;">${n.t}</div>
+                <div class="nota-meta"><span>${n.h}</span>${n.a ? `<span class="alarma-tag"><i data-lucide="bell" size="12"></i> ${n.a}</span>` : ''}</div>
+                <div>${n.t}</div>
                 <div style="display:flex; justify-content:flex-end; gap:15px; margin-top:8px;">
                     <i data-lucide="check-circle-2" style="color:${n.hecho ? 'var(--success)' : '#ccc'}" onclick="toggleStatus('${idCama}', ${n.id})"></i>
                     <i data-lucide="trash-2" style="color:#fca5a5" onclick="delNota('${idCama}', ${n.id})"></i>
@@ -336,58 +203,40 @@
     }
 
     function delNota(idCama, idN) {
-        const n = datos.camas[idCama].find(x => x.id === idN);
-        if(confirm(`¿Borrar nota: "${n.t}"?`)) {
+        if(confirm("¿Borrar nota?")) {
             datos.camas[idCama] = datos.camas[idCama].filter(x => x.id !== idN);
             persistir();
             refreshNotas(idCama);
         }
     }
 
-    // --- ALARMAS ---
     setInterval(() => {
         const ahora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
         Object.keys(datos.camas).forEach(idCama => {
             datos.camas[idCama].forEach(n => {
                 if(n.a === ahora && !n.done_al && !n.hecho) {
-                    dispararAlarma(idCama, n);
+                    const hab = idCama.split('-')[0];
+                    const box = document.getElementById('hab-' + hab);
+                    if(box) box.classList.add('alarma-activa');
+                    if(navigator.vibrate) navigator.vibrate([500,200,500]);
+                    alert(`🚨 ALARMA HAB. ${hab}\n${n.t}`);
+                    if(box) box.classList.remove('alarma-activa');
                     n.done_al = true;
                 }
             });
         });
     }, 30000);
 
-    function dispararAlarma(idCama, n) {
-        const hab = idCama.split('-')[0];
-        const box = document.getElementById('hab-' + hab);
-        if(box) box.classList.add('alarma-activa');
-        
-        // Sonido Básico
-        const a = new AudioContext();
-        const o = a.createOscillator();
-        o.connect(a.destination); o.start(); o.stop(a.currentTime + 1);
-        if(navigator.vibrate) navigator.vibrate([500,200,500]);
-
-        alert(`🚨 ALARMA HAB. ${hab}\nCama ${idCama.split('-')[1]}: ${n.t}`);
-        if(box) box.classList.remove('alarma-activa');
-    }
-
-    // --- FINALIZAR ---
     function abrirTraspaso() {
         document.getElementById('canvas-qr').innerHTML = "";
-        new QRCode(document.getElementById("canvas-qr"), {
-            text: JSON.stringify(datos),
-            width: 260, height: 260
-        });
+        new QRCode(document.getElementById("canvas-qr"), { text: JSON.stringify(datos), width: 260, height: 260 });
         document.getElementById('modal-qr').classList.remove('hidden');
     }
 
     function confirmarSalidaTotal() {
-        if(confirm("❗ ¿Compañera escaneó correctamente?\nSe borrarán los datos de este dispositivo.")) {
-            if(confirm("¿CONFIRMAR BORRADO FINAL?")) {
-                localStorage.removeItem('pasillo_data');
-                window.location.reload();
-            }
+        if(confirm("¿Seguro que quieres borrar todo?") && confirm("¿De verdad?")) {
+            localStorage.removeItem('pasillo_v11');
+            window.location.reload();
         }
     }
 </script>
